@@ -1,182 +1,188 @@
-import { useEffect } from "react";
-import 'aos/dist/aos.css';
-import AOS from 'aos';
-import { FaExternalLinkAlt, FaGithub } from "react-icons/fa";
+import BoxMasterRound from "./BoxMasterRound";
+import { useEffect, useRef, useState } from "react";
+import { motion as Motion, useScroll, useTransform } from "framer-motion";
 import pic1 from '../assets/project_pics/pic_1.png';
-import pic2 from '../assets/project_pics/pic_2.png';
 import pic3 from '../assets/project_pics/pic_3.png';
-import pic4 from '../assets/project_pics/pic_4.png';
 import pic5 from '../assets/project_pics/pic_5.png';
 import boxmaster from '../assets/project_pics/boxmaster.png';
 
 const projectsData = [
   {
-    title: "BoxMaster (Dots & Boxes Strategy Game)",
-    description: "A polished mobile version of the classic Dots & Boxes strategy game where players compete to capture boxes by completing edges on the grid. Features smooth touch controls, intelligent turn handling, score tracking, and a visually engaging UI for a competitive experience.",
-    tech: "Kotlin, Android Studio, Android SDK, Custom UI Components, Canvas Drawing, Game State Management",
+    title: "BoxMaster",
+    round: BoxMasterRound,
+    description: "A dots-and-boxes game for Android. Draw edges, claim squares, and take on an AI opponent across multiple difficulty levels.",
+    tech: "Kotlin · Jetpack Compose · Canvas",
     image: boxmaster,
     appLink: "https://play.google.com/store/apps/details?id=com.yoink.dotsandboxes",
     visitText: "Play on Android",
-    hideCode: true
+
   },
   {
-    title: "CrazyToe (Real-time Multiplayer Game)",
-    description: "A unique twist on classic Tic-Tac-Toe where only the latest three moves remain visible, adding a strategic memory challenge. Supports real-time multiplayer with dynamic room/lobby creation, synchronized gameplay, and timer-based turn handling via WebSocket. Includes a Minimax-powered AI opponent with seamless gameplay across both web and Android platforms.",
-    tech: "Kotlin, Android Studio, Android SDK, JavaScript, Node.js, Socket.IO, HTML, CSS, DOM API, Docker",
+    title: "CrazyToe",
+    round: PracticeRound,
+    description: "A multiplayer tic-tac-toe game where only each player’s last three moves stay visible. Play against a friend in real time or challenge the Minimax AI.",
+    tech: "Kotlin · Node.js · Socket.IO",
     image: pic5,
-    androidLink: "https://twoplayer-ttt-timer-1.onrender.com/",
+    webLink: "https://twoplayer-ttt-timer-1.onrender.com/",
     appLink: "https://play.google.com/store/apps/details?id=com.anuragtiwari.crazytoe",
     codeLink: "https://github.com/anurag-tiwari-iiest/2player-ttt-timer",
     visitText: "Play on Android",
-    hasAndroid: true
+
   },
   {
-    title: "Virtual Plant Care Assistant (with AI-powered chatbot)",
-    description: "A web application that provides plant care recommendations based on weather and species, along with an AI-powered chatbot for queries.",
-    tech: "React, Flask, Huggingface API, PostgreSQL",
+    title: "Plant Care Assistant",
+    description: "Plant care advice grounded in each species’ needs and local weather, with a chatbot for follow-up questions.",
+    tech: "React · Flask · PostgreSQL",
     image: pic1,
     appLink: "https://v2-plant-1.onrender.com",
     codeLink: "https://github.com/anurag-tiwari-iiest/v2-plant",
     visitText: "Try App"
   },
   {
-    title: "AI-Powered Superhero Guesser using Bayesian Algorithm",
-    description: "A web-based game where the system asks dynamic Yes/No questions to guess a Superhero using bayesian algorithm.",
-    tech: "Flask, SQLite, NumPy, Bayesian Algorithm, HTML",
+    title: "Superhero Guesser",
+    description: "Answer yes-or-no questions and watch a Bayesian model narrow down your superhero.",
+    tech: "Flask · SQLite · NumPy",
     image: pic3,
     appLink: "https://medium.com/@iamanuragtiwari101/how-i-built-an-akinator-style-ai-using-bayes-theorem-and-a-little-bit-of-magic-df2273e3f580",
     codeLink: "https://github.com/anurag-tiwari-iiest/akinator_bayes_theorem",
     visitText: "Read Article"
   },
-  {
-    title: "Voltage Control for Microgrid (College Major Project)",
-    description: "Implemented Reinforcement Learning techniques for optimizing voltage control in a Microgrid environment, using Q-learning and Deep Deterministic Policy Gradient (DDPG) algorithms.",
-    tech: "MATLAB, Reinforcement Learning, Q-learning, DDPG",
-    image: pic4,
-    appLink: "https://drive.google.com/file/d/1LgpgTmAfimIr4634B_rcp_QUgIeTGPAR/view?usp=sharing",
-    codeLink: "https://github.com/anurag-tiwari-iiest/Voltage_Control",
-    visitText: "View Report"
-  },
-  {
-    title: "Interactive and Responsive Portfolio Website",
-    description: "A fully responsive and interactive personal portfolio website built using React, Tailwind CSS, AOS, and Vite for optimized performance.",
-    tech: "React (Vite), Tailwind CSS, AOS",
-    image: pic2,
-    appLink: "https://anurag-portfolio-vert.vercel.app/",
-    codeLink: "https://github.com/anurag-tiwari-iiest/anurag_portfolio",
-    visitText: "Visit Site"
-  },
 ];
 
-const Projects = () => {
+function ProjectPreview({ project }) {
+  const frame = useRef(null);
+  const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "center center"] });
+  const rotation = useTransform(scrollYProgress, [0, 1], [-7, 0]);
+  const lift = useTransform(scrollYProgress, [0, 1], [28, 0]);
+  return (
+    <a className="project-frame" href={project.appLink} ref={frame} aria-label={project.visitText + " — " + project.title}>
+      <Motion.span className="mounted-print" style={{ rotateX: rotation, y: lift }}>
+        <img src={project.image} loading="lazy" alt={project.title + " project preview"} />
+      </Motion.span>
+      <span className="preview-arrow" aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
+const winningLines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6],
+  [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6],
+];
+const cells = Array.from({ length: 9 }, (_, index) => index);
+const newRound = () => ({ X: [], O: [], next: "X" });
+const other = mark => mark === "X" ? "O" : "X";
+const wins = moves => winningLines.some(line => line.every(cell => moves.includes(cell)));
+
+function place(round, cell) {
+  const mark = round.next;
+  return { ...round, [mark]: [...round[mark], cell].slice(-3), next: other(mark) };
+}
+
+function options(round) {
+  return cells.filter(cell => !round.X.includes(cell) && !round.O.includes(cell));
+}
+
+// Limit the search because expired marks allow the same position to recur.
+function score(round, depth) {
+  if (wins(round[other(round.next)])) return -10 - depth;
+  if (depth === 0) return 0;
+  return Math.max(...options(round).map(cell => -score(place(round, cell), depth - 1)));
+}
+
+function PracticeRound() {
+  const [round, setRound] = useState(newRound);
+  const restart = useRef(null);
+  const grid = useRef(null);
+  const winner = wins(round[other(round.next)]) ? other(round.next) : null;
   useEffect(() => {
-    AOS.init({ duration: 150, once: true, offset: 30 });
-  }, []);
+    if (winner || round.next !== "O") return;
+    const reply = window.setTimeout(() => {
+      const moves = options(round);
+      const ratings = moves.map(cell => -score(place(round, cell), 4));
+      setRound(place(round, moves[ratings.indexOf(Math.max(...ratings))]));
+    }, 350);
+    return () => window.clearTimeout(reply);
+  }, [round, winner]);
+
+  useEffect(() => {
+    if (winner) restart.current?.focus({ preventScroll: true });
+  }, [winner]);
+
+  function restartGame() {
+    setRound(newRound());
+    requestAnimationFrame(() => grid.current?.querySelector("button")?.focus({ preventScroll: true }));
+  }
 
   return (
-    <section 
-      id="projects" 
-      className="w-screen min-h-screen bg-gradient-to-r from-gray-950 via-gray-900 to-black text-white py-10 px-8 font-sans"
-    >
-      <div className="md:px-12">
-        <h2 
-          className="text-5xl font-bold pb-2 text-left mb-16 tracking-wide"
-          data-aos="fade-up"
-        >
-          <span className="border-b-4 border-yellow-400 inline-block">Projects</span>
-        </h2>
+    <div className="practice">
+      <p>You’re X. Line up three marks before your opponent does. Your fourth mark clears your oldest one.</p>
+      <div className="board-stage">
+      <div className="practice-grid" ref={grid} inert={Boolean(winner)}>{cells.map(cell => {
+        const mark = round.X.includes(cell) ? "X" : round.O.includes(cell) ? "O" : "";
+        const blocked = Boolean(mark || winner || round.next !== "X");
+        const expiring = mark && round[mark].length === 3 && round[mark][0] === cell;
+        return <button key={cell} aria-label={'Square ' + (cell + 1) + ', ' + (mark || 'empty')}
+          aria-disabled={blocked} data-expiring={Boolean(expiring && !winner)}
+          onClick={() => { if (!blocked) setRound(place(round, cell)); }}>
+          {mark && <b data-mark={mark}>{mark}</b>}
+        </button>;
+      })}</div>
+      {winner && <div className="round-result" data-winner={winner}>
+        <div className="winning-marks" aria-hidden="true">{[0,1,2].map(i => <i key={i} style={{ "--i": i }}>{winner}</i>)}</div>
+        <strong role="status">{winner === "X" ? "You won!" : "Your opponent won"}</strong>
+        <span>{winner} lined up three marks.</span>
+        <button ref={restart} onClick={restartGame}>Play again ↻</button>
+      </div>}
       </div>
+      {!winner && <div className="round-controls">
+        <span role="status" className="turn-chip" data-turn={round.next === "X" ? "you" : "cpu"}>{round.next === "X" ? "Your move · X" : "O is thinking…"}</span>
+        <button onClick={restartGame}>Restart ↻</button>
+      </div>}
+    </div>
+  );
+}
 
-      <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-12 auto-rows-fr">
-        {projectsData.map((project, index) => (
-          <div
-            key={index}
-            className="group perspective-1000"
-            data-aos="fade-up"
-            data-aos-delay={index * 100}
-          >
-            <div className="bg-[#252525] text-white rounded-lg shadow-lg overflow-hidden transition-all duration-500 group-hover:-translate-y-3 group-hover:rotate-3 group-hover:scale-110 group-hover:shadow-[0_25px_70px_rgba(250,204,21,0.6)] group-hover:bg-[#333333] group-hover:z-10 flex flex-col h-full">
-              <div className="relative overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              </div>
+function PlayRound({ project }) {
+  const Round = project.round;
+  const dialog = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  function play() {
+    setPlaying(true);
+    dialog.current.showModal();
+  }
+  return (
+    <>
+      <button className="launch-game" type="button" onClick={play}>Play a round</button>
+      <dialog className="game-dialog" ref={dialog} onClose={() => setPlaying(false)} aria-label={'Play ' + project.title}>
+        <div className="game-toolbar"><strong>{project.title}</strong>
+          <a href={project.webLink || project.appLink} target="_blank" rel="noreferrer">{project.webLink ? "Open full game" : "Play on Android"} ↗</a>
+          <button type="button" onClick={() => dialog.current.close()}>Close</button>
+        </div>
+        {playing && <Round />}
+      </dialog>
+    </>
+  );
+}
 
-              <div className="p-6 flex flex-col flex-1">
-                <h3 className="text-2xl font-semibold text-yellow-400 group-hover:text-yellow-300 transition-colors duration-300">{project.title}</h3>
-                <p className="text-[#d1d1d1] text-sm mt-3 flex-1">{project.description}</p>
-                <p className="text-yellow-500 text-sm italic mt-3">{project.tech}</p>
-
-                <div className={`flex flex-col gap-3 mt-6`}>
-                  {project.hideCode ? (
-                    <a
-                      href={project.appLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white text-black font-semibold rounded-lg shadow-md transform transition-all duration-300 hover:scale-105 hover:bg-yellow-400 hover:text-black"
-                    >
-                      {project.visitText} <FaExternalLinkAlt size={14} />
-                    </a>
-                  ) : project.hasAndroid ? (
-                    <>
-                      <a
-                        href={project.codeLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white text-black font-semibold rounded-lg shadow-md transform transition-all duration-300 hover:scale-105 hover:bg-yellow-400 hover:text-black"
-                      >
-                        See Code <FaGithub size={18} />
-                      </a>
-                      <div className="flex gap-3">
-                        <a
-                          href={project.androidLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white text-black font-semibold rounded-lg shadow-md transform transition-all duration-300 hover:scale-105 hover:bg-yellow-400 hover:text-black whitespace-nowrap text-sm"
-                        >
-                          Play on Web <FaExternalLinkAlt size={14} />
-                        </a>
-                        <a
-                          href={project.appLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white text-black font-semibold rounded-lg shadow-md transform transition-all duration-300 hover:scale-105 hover:bg-yellow-400 hover:text-black whitespace-nowrap text-sm"
-                        >
-                          {project.visitText} <FaExternalLinkAlt size={14} />
-                        </a>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="flex gap-3">
-                      <a
-                        href={project.appLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white text-black font-semibold rounded-lg shadow-md transform transition-all duration-300 hover:scale-105 hover:bg-yellow-400 hover:text-black whitespace-nowrap text-sm"
-                      >
-                        {project.visitText} <FaExternalLinkAlt size={14} />
-                      </a>
-                      <a
-                        href={project.codeLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white text-black font-semibold rounded-lg shadow-md transform transition-all duration-300 hover:scale-105 hover:bg-yellow-400 hover:text-black whitespace-nowrap text-sm"
-                      >
-                        See Code <FaGithub size={18} />
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </div>
+export default function Projects() {
+  return (
+    <section id="projects" className="projects section"><div className="wrap">
+      <h2>Selected work</h2>
+      <div className="project-grid">
+        {projectsData.map((project) => (
+          <article className="project" key={project.title}>
+            <ProjectPreview project={project} />
+            <small>{project.tech}</small>
+            <h3>{project.title}</h3><p>{project.description}</p>
+            {project.round && <div className="game-launch-row"><PlayRound project={project} /></div>}
+            <div className="project-links">
+              <a href={project.appLink}>{project.visitText} ↗</a>
+              {project.webLink && <a href={project.webLink}>Play on web ↗</a>}
+              {project.codeLink && <a href={project.codeLink}>Source ↗</a>}
             </div>
-          </div>
+          </article>
         ))}
       </div>
-    </section>
+    </div></section>
   );
-};
-
-export default Projects;
+}
