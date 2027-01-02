@@ -2,9 +2,9 @@ import BoxMasterRound from "./BoxMasterRound";
 import { useEffect, useRef, useState } from "react";
 import { motion as Motion, useScroll, useTransform } from "framer-motion";
 import pic1 from '../assets/project_pics/pic_1.png';
-import pic3 from '../assets/project_pics/pic_3.png';
 import pic5 from '../assets/project_pics/pic_5.png';
 import boxmaster from '../assets/project_pics/boxmaster.png';
+import superheroGuesser from '../assets/project_pics/superhero-guesser.png';
 
 const projectsData = [
   {
@@ -42,8 +42,9 @@ const projectsData = [
     title: "Superhero Guesser",
     description: "Answer yes-or-no questions and watch a Bayesian model narrow down your superhero.",
     tech: "Flask · SQLite · NumPy",
-    image: pic3,
+    image: superheroGuesser,
     appLink: "https://medium.com/@iamanuragtiwari101/how-i-built-an-akinator-style-ai-using-bayes-theorem-and-a-little-bit-of-magic-df2273e3f580",
+    webLink: "https://akinator-bayes-theorem-1.onrender.com/",
     codeLink: "https://github.com/anurag-tiwari-iiest/akinator_bayes_theorem",
     visitText: "Read Article"
   },
@@ -176,8 +177,8 @@ export default function Projects() {
             <h3>{project.title}</h3><p>{project.description}</p>
             {project.round && <div className="game-launch-row"><PlayRound project={project} /></div>}
             <div className="project-links">
+              {project.webLink && <a href={project.webLink} target="_blank" rel="noreferrer">Play a round ↗</a>}
               <a href={project.appLink}>{project.visitText} ↗</a>
-              {project.webLink && <a href={project.webLink}>Play on web ↗</a>}
               {project.codeLink && <a href={project.codeLink}>Source ↗</a>}
             </div>
           </article>
